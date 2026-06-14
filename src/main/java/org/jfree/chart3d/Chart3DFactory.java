@@ -33,6 +33,7 @@
 package org.jfree.chart3d;
 
 import org.jfree.chart3d.axis.CategoryAxis3D;
+import org.jfree.chart3d.axis.DateAxis3D;
 import org.jfree.chart3d.axis.LabelOrientation;
 import org.jfree.chart3d.axis.NumberAxis3D;
 import org.jfree.chart3d.axis.StandardCategoryAxis3D;
@@ -41,11 +42,13 @@ import org.jfree.chart3d.data.PieDataset3D;
 import org.jfree.chart3d.data.Range;
 import org.jfree.chart3d.data.category.CategoryDataset3D;
 import org.jfree.chart3d.data.function.Function3D;
+import org.jfree.chart3d.data.gantt.GanttDataset;
 import org.jfree.chart3d.data.xyz.XYZDataset;
 import org.jfree.chart3d.data.xyz.XYZSeriesCollection;
 import org.jfree.chart3d.internal.Args;
 import org.jfree.chart3d.legend.ColorScaleLegendBuilder;
 import org.jfree.chart3d.plot.CategoryPlot3D;
+import org.jfree.chart3d.plot.GanttPlot3D;
 import org.jfree.chart3d.plot.PiePlot3D;
 import org.jfree.chart3d.plot.XYZPlot;
 import org.jfree.chart3d.renderer.category.AreaRenderer3D;
@@ -53,6 +56,8 @@ import org.jfree.chart3d.renderer.category.BarRenderer3D;
 import org.jfree.chart3d.renderer.category.CategoryRenderer3D;
 import org.jfree.chart3d.renderer.category.LineRenderer3D;
 import org.jfree.chart3d.renderer.category.StackedBarRenderer3D;
+import org.jfree.chart3d.renderer.gantt.GanttRenderer;
+import org.jfree.chart3d.renderer.gantt.StandardGanttRenderer;
 import org.jfree.chart3d.renderer.xyz.BarXYZRenderer;
 import org.jfree.chart3d.renderer.xyz.LineXYZRenderer;
 import org.jfree.chart3d.renderer.xyz.ScatterXYZRenderer;
@@ -421,6 +426,52 @@ public class Chart3DFactory {
         ValueAxis3D zAxis = new NumberAxis3D(zAxisLabel);
         XYZRenderer renderer = new LineXYZRenderer();
         XYZPlot plot = new XYZPlot(dataset, renderer, xAxis, yAxis, zAxis);
+        return new Chart3D(title, subtitle, plot);
+    }
+
+    /**
+     * Creates and returns a 3D Gantt chart based on the supplied dataset.
+     * The chart returned by this method will be constructed with a
+     * {@link GanttPlot3D} using a {@link StandardGanttRenderer} (so it is
+     * safe to cast the plot and/or renderer to customise attributes that are
+     * specific to those subclasses).
+     * <br><br>
+     * The chart has three axes:
+     * <ul>
+     *   <li>X-axis: a date/time axis ({@link DateAxis3D}) representing the
+     *       timeline</li>
+     *   <li>Y-axis: a value axis representing progress percentage (0.0 to 1.0)
+     *       or resource usage</li>
+     *   <li>Z-axis: a category axis representing tasks or resources</li>
+     * </ul>
+     *
+     * @param title  the chart title ({@code null} permitted).
+     * @param subtitle  the chart subtitle ({@code null} permitted).
+     * @param dataset  the dataset ({@code null} not permitted).
+     * @param xAxisLabel  the x-axis label ({@code null} permitted).
+     * @param yAxisLabel  the y-axis label ({@code null} permitted).
+     * @param zAxisLabel  the z-axis label ({@code null} permitted).
+     *
+     * @return A 3D Gantt chart (never {@code null}).
+     */
+    public static Chart3D createGanttChart(String title, String subtitle,
+            GanttDataset<?> dataset, String xAxisLabel, String yAxisLabel,
+            String zAxisLabel) {
+        Args.nullNotPermitted(dataset, "dataset");
+
+        DateAxis3D xAxis = new DateAxis3D(xAxisLabel);
+        xAxis.setTickLabelOrientation(LabelOrientation.PERPENDICULAR);
+        if (dataset.getMinStartTime() != null && dataset.getMaxEndTime() != null) {
+            xAxis.setDateRange(dataset.getMinStartTime(), dataset.getMaxEndTime());
+        }
+
+        NumberAxis3D yAxis = new NumberAxis3D(yAxisLabel, new Range(0.0, 1.0));
+        yAxis.setTickLabelOrientation(LabelOrientation.PERPENDICULAR);
+
+        ValueAxis3D zAxis = new NumberAxis3D(zAxisLabel);
+
+        GanttRenderer renderer = new StandardGanttRenderer();
+        GanttPlot3D plot = new GanttPlot3D(dataset, renderer, xAxis, yAxis, zAxis);
         return new Chart3D(title, subtitle, plot);
     }
 }
